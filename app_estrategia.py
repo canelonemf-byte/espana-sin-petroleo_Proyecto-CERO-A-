@@ -11,7 +11,10 @@ import inspect
 from collections.abc import Iterable
 from pathlib import Path
 
-import folium
+try:
+    import folium
+except ImportError:  # pragma: no cover - entorno ligero sin folium
+    folium = None
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -205,6 +208,9 @@ def metric_card(label: str, value: str | float) -> None:
 
 def render_projects_map(df_projects: pd.DataFrame) -> None:
     """Renderiza el mapa dinámico con marcadores interactivos por tecnología y tipo de iniciativa."""
+    if folium is None:
+        st.info("Mapa interactivo no disponible en este entorno (falta el paquete opcional folium).")
+        return
     map_obj = folium.Map(
         location=[40.15, -3.70],
         zoom_start=6,
@@ -279,6 +285,9 @@ def render_projects_map(df_projects: pd.DataFrame) -> None:
 
 def render_reference_map() -> None:
     """Renderiza mapa de referencia genérico cuando no hay proyectos georreferenciados."""
+    if folium is None:
+        st.info("Mapa de referencia no disponible en este entorno (falta el paquete opcional folium).")
+        return
     map_object = folium.Map(
         location=[40.15, -3.70],
         zoom_start=5,
